@@ -409,6 +409,7 @@ void clock_interrupt_handler(struct Trapframe* tf)
 		    if(cur_env->priority < num_of_ready_queues - 1)
 		        cur_env->priority++; //keda b2alel elpriority 3shan eldomotion
 		}
+
 		uint64 Elwaat_elda5l_feh=read_tsc();
 		for(int i =1;i<num_of_ready_queues;i++){//nbda2 mn and 1 3shan q0 andha a3la priority
 			int size_bta3_queue=queue_size(&ProcessQueues.env_ready_queues[i]);
@@ -419,11 +420,11 @@ void clock_interrupt_handler(struct Trapframe* tf)
 					env->priority--;//zwadna elpriority
 					env->Elready_timestamp=Elwaat_elda5l_feh;//n7sab elwa2t mn gded
 				}
+
 				enqueue(&ProcessQueues.env_ready_queues[env->priority],env);//nrag3 elqueue mkanha tany
 			}
 		}
 		release_kspinlock(&ProcessQueues.qlock);
-
 	}
 
 	/********DON'T CHANGE THESE LINES***********/

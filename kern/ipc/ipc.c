@@ -427,6 +427,8 @@ return E_MB_NOT_EXIST;
 	    		//el func htakhzen 3enwan public mailox fel mb w terga3 hwa fail wla la fe ret
 	            if(x!=0){
 	            	release_kspinlock(&mailboxlistlock);
+	            	if(Blockedd == 1 && x == E_MB_NOT_EXIST)
+	            		return 0;
 	            	return x;
 	            }
 	    	}
@@ -516,6 +518,7 @@ int sys_ipc_receive(uint32 srcMailboxHandle, struct Message *msg)
 	}
 
 	struct Mailbox*mb=NULL;
+	int Blockedd =0;
 
 	while(1){
 		mb=NULL;
@@ -536,6 +539,8 @@ int sys_ipc_receive(uint32 srcMailboxHandle, struct Message *msg)
 
 			if(x!=0){
 				release_kspinlock(&mailboxlistlock);
+				if(Blockedd == 1 && x == E_MB_NOT_EXIST)
+					return 0;
 
 				return x;
 			}
@@ -555,6 +560,7 @@ int sys_ipc_receive(uint32 srcMailboxHandle, struct Message *msg)
 		if(mb->msgsCnt>0){
 			break; // law asln fe messages hakhrog bara el loop
 		}
+		Blockedd=1;
 		acquire_kspinlock(&ProcessQueues.qlock);
 
 		release_kspinlock(&mb->lk);
@@ -998,6 +1004,7 @@ int sys_ipc_connect(uint32 ownerID, char *mailboxName, uint8 connectType)
 	}
 	acquire_kspinlock(&e->mailboxHandles.handleslock);
 	if(LIST_SIZE(&e->mailboxHandles.mailbox_handles_list)>=MB_MAX_HANDLES){
+		release_kspinlock(&e->mailboxHandles.handleslock);
 		release_kspinlock(&mailboxlistlock);
 		return E_MB_HANDLES_FULL;
 	}
